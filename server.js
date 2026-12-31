@@ -46,6 +46,7 @@ button,input{font-size:1.1rem;min-height:48px}.on{background:#f5a623}#w{font-siz
 <div id="w">–</div><p id="m"></p><div id="g"></div>
 <p><button id="claim">ቢንጎ!</button></p>
 <p><button id="host">ጀምር (አዘጋጅ ብቻ)</button></p>
+<p><button id="stop">አቁም (አዘጋጅ ብቻ)</button></p>
 <script>
 const $=i=>document.getElementById(i);
 let me=null,marks=new Set(),called=[],sound=false;
@@ -77,6 +78,10 @@ $("claim").onclick=async()=>{
 $("host").onclick=async()=>{
   const k=prompt("የአዘጋጅ ቁልፍ");
   if(k)$("m").textContent=(await api("/start?key="+encodeURIComponent(k))).message;
+};
+$("stop").onclick=async()=>{
+  const k=prompt("የአዘጋጅ ቁልፍ");
+  if(k)$("m").textContent=(await api("/stop?key="+encodeURIComponent(k))).message;
 };
 setInterval(async()=>{
   const s=await (await fetch("/state")).json();
@@ -128,6 +133,11 @@ http.createServer((req, res) => {
     if (q.get("key") !== KEY) return send({ message: "ቁልፉ ትክክል አይደለም።" });
     start();
     return send({ message: "ጨዋታው ተጀምሯል።" });
+  }
+  if (url.pathname === "/stop") {
+    if (q.get("key") !== KEY) return send({ message: "ቁልፉ ትክክል አይደለም።" });
+    clearInterval(timer);
+    return send({ message: "ጨዋታው ቆሟል።" });
   }
   res.writeHead(404);
   res.end();
