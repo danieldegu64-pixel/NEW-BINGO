@@ -42,12 +42,15 @@ const PAGE = `<!doctype html><meta charset="utf-8">
 button,input{font-size:1.1rem;min-height:48px}.on{background:#f5a623}#w{font-size:2rem;font-weight:bold}</style>
 <h3>ቢንጎ (ያለ ገንዘብ)</h3>
 <p><input id="no" type="number" min="1" max="150" placeholder="ካርቴላ 1-150"> <button id="join">ግባ</button></p>
+<p><button id="snd">🔊 ድምፅ አብራ</button></p>
 <div id="w">–</div><p id="m"></p><div id="g"></div>
 <p><button id="claim">ቢንጎ!</button></p>
 <p><button id="host">ጀምር (አዘጋጅ ብቻ)</button></p>
 <script>
 const $=i=>document.getElementById(i);
-let me=null,marks=new Set(),called=[],last=0;
+let me=null,marks=new Set(),called=[],sound=false;
+function say(t){if(!sound||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=0.8;speechSynthesis.cancel();speechSynthesis.speak(u)}
+$("snd").onclick=()=>{if(!window.speechSynthesis){$("m").textContent="ይህ ማሰሻ ድምፅ አይደግፍም። በ Chrome ይክፈቱ።";return}sound=true;$("snd").textContent="🔊 ድምፅ በርቷል";say("Sound on")};
 const ONE=["","አንድ","ሁለት","ሦስት","አራት","አምስት","ስድስት","ሰባት","ስምንት","ዘጠኝ"],TEN=["","አስር","ሃያ","ሠላሳ","አርባ","ሃምሳ","ስልሳ","ሰባ"];
 const amh=n=>n>10&&n<20?"አስራ "+ONE[n-10]:(TEN[n/10|0]+" "+ONE[n%10]).trim();
 const api=async u=>(await fetch(u,{method:"POST"})).json();
@@ -78,7 +81,9 @@ $("host").onclick=async()=>{
 setInterval(async()=>{
   const s=await (await fetch("/state")).json();
   if(s.called.length<called.length){marks=new Set();if(me)draw()}
+  const old=called.length;
   called=s.called;
+  if(called.length&&called.length!==old){const x=called[called.length-1];say("BINGO"[(x-1)/15|0]+", "+x)}
   const n=called[called.length-1];
   $("w").textContent=n?"BINGO"[(n-1)/15|0]+n+" "+amh(n):"–";
   if(s.winner)$("m").textContent="🎉 ካርቴላ "+s.winner+" አሸንፏል!";
